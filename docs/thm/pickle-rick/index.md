@@ -4,6 +4,8 @@ title: Pickle Rick
 
 # Pickle Rick
 
+## Overview
+
 > https://tryhackme.com/room/picklerick 
 
 - __OS:__ Linux
@@ -15,7 +17,9 @@ title: Pickle Rick
 > This Rick and Morty-themed challenge requires you to exploit a web server and find three ingredients to help Rick make his potion and transform himself back into a human from a pickle.
 
 
-## OS Fingerprinting
+## Reconnaissance
+
+### OS Fingerprinting
 
 - **TTL=62** matches the expected **TTL** for **Linux OS** 2 hops away
 
@@ -25,7 +29,7 @@ title: Pickle Rick
 64 bytes from 10.82.141.35: icmp_seq=1 ttl=62 time=79.0 ms
 ```
 
-## Nmap
+### Nmap
 
 - Open Ports
 
@@ -51,7 +55,9 @@ Apache httpd 2.4.41 ((Ubuntu))
 |_http-title: Rick is sup4r cool
 ``` 
 
-## SSH (22)
+## Enumeration
+
+### SSH (22)
 
 ```text
 # From Nmap
@@ -60,7 +66,7 @@ Apache httpd 2.4.41 ((Ubuntu))
 OpenSSH 8.2p1 Ubuntu 4ubuntu0.11 (Ubuntu Linux; protocol 2.0)
 ```
 
-### Package Footprinting
+#### Package Footprinting
 
 ```text
 # Web Search:
@@ -79,7 +85,7 @@ openssh (1:8.2p1-4ubuntu0.11) focal-security; urgency=medium
 ```
 > Release Date: 2024-01
 
-### OS Footprinting
+#### OS Footprinting
 
 ```text
 # Web Search:
@@ -95,7 +101,7 @@ Ubuntu 20.04 LTS - Focal Fossa
 
 > **Release Date**: 2020-04
 
-### Authentication method
+#### Authentication method
 
 - **Key based authentication**
 
@@ -107,7 +113,7 @@ ED25519 key fingerprint is: SHA256:ahBw02MjAn6eyAQEEfe951UjfUcj1wuy3jadFa5EkfQ
 root@10.82.141.35: Permission denied (publickey).
 ```
 
-## HTTP (80)
+### HTTP (80)
 
 ```text
 # From Nmap
@@ -118,7 +124,7 @@ Apache httpd 2.4.41 ((Ubuntu))
 |_http-title: Rick is sup4r cool
 ```
 
-### Version fingerprinting
+#### Version fingerprinting
 - Version identified based on **404 error page**
 - Reference: https://0xdf.gitlab.io/cheatsheets/404#apache--httpd
 
@@ -136,7 +142,7 @@ $ curl http://10.82.141.35/404-page-source
 </body></html>
 ```
 
-### Site
+#### Site
 
 - Picture from **Rick and Morty** as header
 
@@ -154,7 +160,7 @@ $ curl http://10.82.141.35/404-page-source
 -->
 ```
 
-### Potential Users
+#### Potential Users
 
 ```text
 R1ckRul3s 	# From comment in Page Source
@@ -162,7 +168,7 @@ Rick		# Character from the sitcom
 Morty 		# Web message addressed to him
 ```
 
-### Enum files
+#### Enum files
 
 ```console
 $ feroxbuster -u http://10.82.141.35/ -x html,php,txt,js \
@@ -190,14 +196,14 @@ $ cat enumFiles-fuzzing \
 302 GET http://10.82.141.35/portal.php => http://10.82.141.35/login.php
 ```
 
-### Interesting files
+#### Interesting files
 
 ```text
 http://10.82.141.35/robots.txt  # not listed by nmap?
 http://10.82.141.35/login.php 	# probably a login form
 ```
 
-### /robots.txt
+#### /robots.txt
 
 ```console
 $ curl http://10.82.141.35/robots.txt -sO
@@ -206,11 +212,11 @@ $ cat robots.txt
 Wubbalubbadubdub
 ```
 
-### /login.php
+#### /login.php
 
 ![Portal login page](login-page.png)
 
-### Credentials for login.php 
+#### Credentials for login.php
 ```
 R1ckRul3s:Wubbalubbadubdub
 
@@ -218,7 +224,7 @@ R1ckRul3s:Wubbalubbadubdub
 - Password: Wubbalubbadubdub (from robots.txt)
 ```
 
-### /portal.php (after login)
+#### /portal.php (after login)
 
 ![Command Panel in portal.php](command-panel.png)
 
@@ -239,7 +245,7 @@ oVlZaV1ZVMUVhejA=
 base64: entrada inválida
 ```
 
-### Using cyberchef.org
+#### Using cyberchef.org
 
 1) **[From Base64]** filter
 2) Then use the **Magic Wand**
@@ -247,7 +253,7 @@ base64: entrada inválida
 ![CyberChef decoding the base64 to "rabbit hole"](cyberchef-base64.png)
 
 
-### /portal.php - Testing OS Commands
+#### /portal.php - Testing OS Commands
 
 ```
 # Credentials
