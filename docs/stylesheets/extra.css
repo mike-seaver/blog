@@ -1,0 +1,4 @@
+/* Code font size: inline `code` and code blocks (theme default is ~0.85em) */
+.md-typeset code {
+  font-size: 0.95em;
+}
