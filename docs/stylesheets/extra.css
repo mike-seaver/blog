@@ -2,3 +2,80 @@
 .md-typeset code {
   font-size: 0.95em;
 }
+
+/* Shell sessions: don't colour numbers (IPs, ports, sizes) */
+.language-console.highlight :is(.m, .mb, .mf, .mh, .mi, .il, .mo),
+.language-bash.highlight :is(.m, .mb, .mf, .mh, .mi, .il, .mo) {
+  color: inherit;
+}
+
+/* ---------- Layout: no site menu on the left, "On this page" takes its place ---------- */
+/* (site navigation lives in the tabs at the top; on small screens the menu button still works) */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary { display: none; }
+}
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary { order: 0; }
+}
+
+/* ---------- Collapsible "On this page" (see javascripts/toc.js) ---------- */
+.md-nav--secondary .toc-has-children { position: relative; }
+.md-nav--secondary .toc-has-children > .md-nav__link { padding-right: 1.6rem; }
+
+/* folded by default */
+.md-nav--secondary .toc-has-children > .md-nav { display: none; }
+
+/* open: section being read (unless closed by hand), or opened by hand */
+.md-nav--secondary .toc-has-children:has(.md-nav__link--active):not(.toc-closed) > .md-nav,
+.md-nav--secondary .toc-has-children.toc-open > .md-nav { display: block; }
+
+/* arrow button */
+.toc-toggle {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--md-default-fg-color--light);
+  cursor: pointer;
+}
+.toc-toggle::before {
+  content: "▸";
+  display: inline-block;
+  transition: transform 0.2s;
+}
+.toc-toggle:hover { color: var(--md-accent-fg-color); }
+.toc-has-children:has(.md-nav__link--active):not(.toc-closed) > .toc-toggle::before,
+.toc-has-children.toc-open > .toc-toggle::before { transform: rotate(90deg); }
+
+/* Hide the "On this page" heading on desktop (kept on mobile, where it opens the list) */
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary .md-nav--secondary > .md-nav__title { display: none; }
+}
+
+/* ---------- Dark theme: a bit lighter (theme default: background 5%, code 10%) ---------- */
+[data-md-color-scheme="slate"] {
+  --bg-lightness: 13%;
+  --code-lightness: 17%;
+  --md-default-bg-color:          hsla(var(--md-hue), 15%, var(--bg-lightness), 1);
+  --md-default-bg-color--light:   hsla(var(--md-hue), 15%, var(--bg-lightness), 0.54);
+  --md-default-bg-color--lighter: hsla(var(--md-hue), 15%, var(--bg-lightness), 0.26);
+  --md-default-bg-color--lightest:hsla(var(--md-hue), 15%, var(--bg-lightness), 0.07);
+  --md-code-bg-color:             hsla(var(--md-hue), 20%, var(--code-lightness), 1);
+  --md-code-bg-color--light:      hsla(var(--md-hue), 20%, var(--code-lightness), 0.9);
+  --md-code-bg-color--lighter:    hsla(var(--md-hue), 20%, var(--code-lightness), 0.54);
+}
+
+/* ---------- Terminal blocks (```console): brighter output, coloured prompt ---------- */
+/* output (.go) was greyed out by the theme */
+.md-typeset .highlight .go { color: var(--md-code-fg-color); }
+/* prompt (.gp), e.g. "$ " or "www-data:/var/www/html$ " */
+.md-typeset .highlight .gp { color: var(--md-code-hl-string-color); }
+
+/* brighter code text in dark mode (theme default: 80%) */
+[data-md-color-scheme="slate"] {
+  --md-code-fg-color: hsla(var(--md-hue), 20%, 88%, 1);
+}
