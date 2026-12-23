@@ -3,6 +3,20 @@
   font-size: 0.95em;
 }
 
+/* Inline `code`: Notion-style red text (code blocks keep their syntax colours) */
+.md-typeset :not(pre) > code {
+  color: #eb5757;
+}
+[data-md-color-scheme="slate"] .md-typeset :not(pre) > code {
+  color: #ff7369;
+}
+
+/* Callouts (admonitions / details): match body text size (theme default is 0.64rem) */
+.md-typeset .admonition,
+.md-typeset details {
+  font-size: 0.8rem;
+}
+
 /* Shell sessions: don't colour numbers (IPs, ports, sizes) */
 .language-console.highlight :is(.m, .mb, .mf, .mh, .mi, .il, .mo),
 .language-bash.highlight :is(.m, .mb, .mf, .mh, .mi, .il, .mo) {

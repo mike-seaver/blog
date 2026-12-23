@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{#-
+  Open Graph / Twitter card metadata.
+  Per-page override via front matter:
+    description: "..."   -> card text (falls back to site_description)
+    image: "assets/..."  -> card image (falls back to the default banner)
+-#}
+{% block site_meta %}
+  {{ super() }}
+
+  {% if page.meta and page.meta.description %}
+    {% set og_desc = page.meta.description %}
+  {% else %}
+    {% set og_desc = config.site_description %}
+  {% endif %}
+
+  {% if page.meta and page.meta.title %}
+    {% set og_title = page.meta.title ~ " - " ~ config.site_name %}
+  {% elif page.title and not page.is_homepage %}
+    {% set og_title = (page.title | striptags) ~ " - " ~ config.site_name %}
+  {% else %}
+    {% set og_title = config.site_name %}
+  {% endif %}
+
+  {% if page.meta and page.meta.image %}
+    {% set og_image = config.site_url ~ page.meta.image %}
+  {% else %}
+    {% set og_image = config.site_url ~ "assets/images/og-default.png" %}
+  {% endif %}
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="{{ config.site_name | e }}">
+  <meta property="og:title" content="{{ og_title | e }}">
+  <meta property="og:description" content="{{ og_desc | e }}">
+  <meta property="og:image" content="{{ og_image }}">
+  {% if page.canonical_url %}
+    <meta property="og:url" content="{{ page.canonical_url }}">
+  {% endif %}
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ og_title | e }}">
+  <meta name="twitter:description" content="{{ og_desc | e }}">
+  <meta name="twitter:image" content="{{ og_image }}">
+{% endblock %}
